@@ -20,5 +20,21 @@ namespace adtbessesbesseg
         {
             InitializeComponent();
         }
+
+        
+
+        private void Harmasfeladat_click(object sender, RoutedEventArgs e)
+        {
+            harmasfeladat hf = new harmasfeladat();
+            hf.Show();
+            this.Close();
+        }
+
+        private void kettesfeladat_click(object sender, RoutedEventArgs e)
+        {
+            kettesfeladat kf = new kettesfeladat();
+            kf.Show();
+            this.Close();
+        }
     }
 }

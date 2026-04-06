@@ -7,6 +7,8 @@
         mc:Ignorable="d"
         Title="MainWindow" Height="450" Width="800">
     <Grid>
+        <Button Content="3-as feladat" HorizontalAlignment="Left" Margin="513,217,0,0" VerticalAlignment="Top" Click="Harmasfeladat_click"/>
+        <Button Content="2-as feladat" HorizontalAlignment="Left" Margin="220,217,0,0" VerticalAlignment="Top" Click="kettesfeladat_click"/>
 
     </Grid>
 </Window>
