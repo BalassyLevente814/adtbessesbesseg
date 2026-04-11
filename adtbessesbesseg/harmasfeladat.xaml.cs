@@ -212,5 +212,63 @@ namespace adtbessesbesseg
             eredmenyBox.Text = "4. feladat\n";
             eredmenyBox.Text += "Az út " + szazalek.ToString("F2") + " százaléka vezet településen belül."; // kiírjuk a negyedik feladat szövegét, és a településen belüli vezetés arányát százalékban, két tizedesjegyre formázva
         }
+
+        private void VarosAdatok_Click(object sender, RoutedEventArgs e)
+        {
+            if (sorok.Count == 0) // ha még nem olvastuk be a fájlt, akkor nem tudunk vizsgálódni, ezért egy hibaüzenetet jelenítünk meg, és visszatérünk a függvényből, hogy ne folytassuk a vizsgálódást
+            {
+                MessageBox.Show("Előbb olvasd be a fájlt!");
+                return;
+            }
+
+            if (varosBevitel.Text == "") // ha a városnév mező üres, akkor nem tudjuk megkeresni a város adatait, ezért egy hibaüzenetet jelenítünk meg, és visszatérünk a függvényből, hogy ne folytassuk a vizsgálódást
+            {
+                MessageBox.Show("Adj meg egy városnevet!");
+                return;
+            }
+
+            string keresettVaros = varosBevitel.Text; // eltároljuk a keresett város nevét egy változóban, hogy később meg tudjuk vizsgálni, hogy melyik sorban van ez a városnév, és hogy megtaláltuk-e egyáltalán a várost a fájlban, mert ha nem találjuk meg, akkor nem tudunk adatokat szolgáltatni róla, és egy hibaüzenetet kell megjelenítenünk
+            bool bentVagyunk = false; // egy változó, ami jelzi, hogy bent vagyunk-e a keresett városban, ez akkor lesz true, amikor megtaláljuk a város nevét a fájlban, és false lesz, amikor elhagyjuk a várost egy ] karakterrel, mert csak akkor érdekelnek minket a sebességkorlátozó táblák és a településen belüli szakasz hossza, amikor bent vagyunk a keresett városban
+            int tablaDb = 0; // egy változó, amiben számoljuk, hogy hány sebességkorlátozó tábla van a keresett városban, ezt minden olyan sorban növeljük, ahol bent vagyunk a keresett városban, és egy számot találunk a második részben, mert az egy sebességkorlátozó tábla, és csak akkor számoljuk, ha bent vagyunk a keresett városban, mert csak azok a táblák érdekelnek minket, amelyek a keresett városban vannak
+            int varosKezdet = 0; // egy változó, amiben eltároljuk, hogy mikor kezdtük el a keresett városban vezetni, ezt frissítjük minden olyan sorban, ahol megtaláljuk a keresett város nevét a második részben, mert az azt jelenti, hogy beléptünk a keresett városba, és a varosKezdet változó értékét a jelenlegi távolságra állítjuk, hogy jelezzük, hogy most bent vagyunk a keresett városban, és hogy innen kezdve kell számolnunk a településen belüli szakasz hosszát, amíg el nem hagyjuk a várost egy ] karakterrel
+            int varosHossz = 0; // egy változó, amiben eltároljuk, hogy a keresett városban belül hány métert vezetünk, ezt növeljük minden olyan sorban, ahol bent vagyunk a keresett városban, és egy ] karaktert találunk a második részben, mert az azt jelenti, hogy elhagytuk a keresett várost, és a varosHossz változó értékét növeljük a jelenlegi távolság és a varosKezdet változó értékének különbségével, mert az a keresett városban belüli szakasz hossza
+            bool megtalaltuk = false; // egy változó, ami jelzi, hogy megtaláltuk-e a keresett várost a fájlban, ez akkor lesz true, amikor megtaláljuk a város nevét a fájlban, és false marad, ha nem találjuk meg a várost a fájlban, mert ha nem találjuk meg, akkor nem tudunk adatokat szolgáltatni róla, és egy hibaüzenetet kell megjelenítenünk, hogy nincs ilyen nevű város
+
+            for (int i = 0; i < sorok.Count; i++)
+            {
+                string[] reszek = sorok[i].Split(' '); // szétválasztjuk a sort szóközöknél, így egy tömböt kapunk, amiben az egyes részek vannak
+                int tavolsag = int.Parse(reszek[0]); // az első részben van a távolság, azt átalakítjuk számmá, hogy tudjuk összehasonlítani a város kezdetének távolságával, és hogy tudjuk növelni a varosHossz változó értékét a különbséggel, amikor elhagyjuk a keresett várost egy ] karakterrel
+                string masodikResz = reszek[1]; // a második részben van a keresett város, a város vége ] karakter, vagy egy sebességkorlátozó tábla típusa, ezeket eltároljuk egy változóban, hogy később megvizsgálhassuk, hogy beléptünk-e a keresett városba, vagy elhagytuk-e a keresett várost, vagy hogy van-e sebességkorlátozó tábla a keresett városban, és ennek megfelelően frissíthessük a bentVagyunk, tablaDb, varosKezdet és varosHossz változó értékét
+
+                int szam;
+                bool szamE = int.TryParse(masodikResz, out szam); // megpróbáljuk átalakítani a második részt számra, ha sikerül, akkor szamE true lesz, ha nem, akkor false lesz, és a szam változóban lesz a szám értéke, ha sikerült az átalakítás, ha nem a szam 0 lesz. Ezt azért csináljuk, hogy meg tudjuk különböztetni a település neveket a speciális karakterektől és a számoktól, mert csak a település nevek jelzik a településen belüli vezetést, a speciális karakterek és a számok nem
+
+                if (masodikResz == keresettVaros) // ha a második rész megegyezik a keresett város nevével, akkor megtaláltuk a keresett várost, ezért a bentVagyunk változó értékét true-ra állítjuk, hogy jelezzük, hogy most bent vagyunk a keresett városban, és a varosKezdet változó értékét a jelenlegi távolságra állítjuk, hogy jelezzük, hogy innen kezdve kell számolnunk a településen belüli szakasz hosszát, amíg el nem hagyjuk a várost egy ] karakterrel
+                {
+                    bentVagyunk = true;
+                    varosKezdet = tavolsag;
+                    megtalaltuk = true;
+                }
+                else if (masodikResz == "]" && bentVagyunk == true) // ha a második rész egy ] karakter, és bent vagyunk a keresett városban, akkor elhagytuk a keresett várost, ezért a varosHossz változó értékét növeljük a jelenlegi távolság és a varosKezdet változó értékének különbségével, mert az a keresett városban belüli szakasz hossza, amit most elhagytunk, és a bentVagyunk változó értékét false-ra állítjuk, hogy jelezzük, hogy már nem vagyunk bent a keresett városban
+                {
+                    varosHossz = tavolsag - varosKezdet;
+                    bentVagyunk = false;
+                }
+                else if (szamE == true && bentVagyunk == true) // ha a második rész egy szám, és bent vagyunk a keresett városban, akkor az egy sebességkorlátozó tábla, ami azt jelenti, hogy növelnünk kell a tablaDb változó értékét eggyel, hogy számoljuk, hogy hány sebességkorlátozó tábla van a keresett városban
+                {
+                    tablaDb++;
+                }
+            }
+
+            if (megtalaltuk == false) // ha a megtalaltuk változó értéke false maradt, akkor nem találtuk meg a keresett várost a fájlban, ezért egy hibaüzenetet jelenítünk meg, hogy nincs ilyen nevű város, és visszatérünk a függvényből, hogy ne folytassuk a vizsgálódást, mert nincs értelme tovább vizsgálódni, ha nem találtuk meg a keresett várost
+            {
+                eredmenyBox.Text = "Nincs ilyen nevű város!";
+                return;
+            }
+
+            eredmenyBox.Text = "5. feladat\n";
+            eredmenyBox.Text += "A sebességkorlátozó táblák száma: " + tablaDb + "\n"; // kiírjuk az ötödik feladat szövegét, és a sebességkorlátozó táblák számát, amit megtaláltunk a keresett városban
+            eredmenyBox.Text += "Az út hossza a településen belül " + varosHossz + " méter."; // kiírjuk a keresett városban belüli vezetés hosszát méterben, amit kiszámoltunk a varosHossz változó értékéből
+        }
     }
 }
