@@ -7,6 +7,15 @@
         mc:Ignorable="d"
         Title="harmasfeladat" Height="450" Width="800">
     <Grid>
-        
+        <StackPanel Margin="20">
+
+            <Button Content="Fájl beolvasása" Click="Beolvasas_Click" Width="200" HorizontalAlignment="Left"/>
+            <Button Content="2. feladat – Települések" Click="Telepulesek_Click" Width="200" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+                
+            <TextBlock Text="Eredmény:" Margin="0,20,0,5"/>
+            <TextBox x:Name="eredmenyBox" Height="300" AcceptsReturn="True" 
+             IsReadOnly="True" VerticalScrollBarVisibility="Auto"/>
+
+        </StackPanel>
     </Grid>
 </Window>
