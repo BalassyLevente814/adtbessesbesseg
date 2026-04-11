@@ -5,33 +5,141 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:adtbessesbesseg"
         mc:Ignorable="d"
-        Title="harmasfeladat" Height="450" Width="800">
-    <Grid>
-        <StackPanel Margin="20">
-            <StackPanel Orientation="Horizontal" Margin="0,0,0,0">
-                <TextBox x:Name="fajlUtvonal" Width="300" Margin="0,0,10,0" IsReadOnly="True"/>
-                <Button Name="Kivalasztas_btn" Content="Fájl kiválasztása" Click="FajlKivalasztas_Click" Width="150" Margin="0,0,10,0"/>
-                <Button Name="Beolvasas_btn" Content="Beolvasás" Click="Beolvasas_Click" Width="100"/>
-            </StackPanel>
-            <Button Content="2. feladat – Települések" Click="Telepulesek_Click" Width="200" HorizontalAlignment="Left" Margin="0,10,0,0"/>
-            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                <Button Content="3. feladat – Min. sebesség" Click="MinSebesseg_Click" Width="220"/>
-                <TextBox x:Name="kmBevitel" Width="100" Margin="0,0,10,0"/>
-            </StackPanel>
-            <Button Content="4. feladat – Belterületi arány" Click="Arany_Click" Width="220" HorizontalAlignment="Left" Margin="0,10,0,0"/>
-            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                <Button Content="5. feladat – Város adatai" Click="VarosAdatok_Click" Width="200"/>
-                <TextBox x:Name="varosBevitel" Width="150" Margin="0,0,10,0"/>
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                <Button Content="6. feladat – Legközelebbi" Click="Legkozelebbi_Click" Width="200"/>
-                <TextBox x:Name="szomszedBevitel" Width="150" Margin="0,0,10,0"/>
+        Title="3. feladat – Sebesség" Height="620" Width="850"
+        Background="#1E1E2E">
+
+    <Window.Resources>
+        <!-- Gombok stílusa -->
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#4A90D9"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <!-- Beviteli mezők stílusa -->
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="#2A2A3E"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#4A90D9"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="5,3"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="CaretBrush" Value="White"/>
+        </Style>
+        <!-- Feliratok stílusa -->
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#AAAACC"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Cím -->
+        <TextBlock Grid.Row="0"
+                   Text="3. feladat – Sebesség"
+                   FontSize="20" FontWeight="Bold"
+                   Foreground="White"
+                   Margin="0,0,0,15"/>
+
+        <!-- Gombok és beviteli mezők -->
+        <StackPanel Grid.Row="1" Margin="0,0,0,15">
+
+            <!-- Fájl kiválasztás -->
+            <TextBlock Text="Fájl:" Margin="0,0,0,5"/>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                <TextBox x:Name="fajlUtvonal" Width="320" IsReadOnly="True" Margin="0,0,8,0"/>
+                <Button Name="Kivalasztas_btn" Content="📂  Tallózás"
+                        Click="FajlKivalasztas_Click" Width="120" Margin="0,0,8,0"/>
+                <Button Name="Beolvasas_btn" Content="▶  Beolvasás"
+                        Click="Beolvasas_Click" Width="110"/>
             </StackPanel>
 
-            <TextBlock Text="Eredmény:" Margin="0,20,0,5"/>
-            <TextBox x:Name="eredmenyBox" Height="300" AcceptsReturn="True" 
-             IsReadOnly="True" VerticalScrollBarVisibility="Auto"/>
+            <!-- Elválasztó vonal -->
+            <Separator Background="#3A3A5A" Margin="0,5,0,10"/>
+
+            <!-- 2. feladat -->
+            <Button Content="2. feladat – Települések listája"
+                    Click="Telepulesek_Click"
+                    Width="250" HorizontalAlignment="Left"
+                    Margin="0,0,0,8"/>
+
+            <!-- 3. feladat -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <TextBlock Text="Szakasz hossza (km):" Margin="0,0,8,0"/>
+                <TextBox x:Name="kmBevitel" Width="120" Margin="0,0,8,0">
+                    <TextBox.Style>
+                        <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                            <Style.Triggers>
+                                <Trigger Property="Text" Value="">
+                                    <Setter Property="Background">
+                                        <Setter.Value>
+                                            <VisualBrush AlignmentX="Left" AlignmentY="Center" Stretch="None">
+                                                <VisualBrush.Visual>
+                                                    <TextBlock Text="pl. 1.8" Foreground="Gray" Margin="6,0,0,0"/>
+                                                </VisualBrush.Visual>
+                                            </VisualBrush>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBox.Style>
+                </TextBox>
+                <Button Content="3. feladat – Min. sebesség"
+                        Click="MinSebesseg_Click" Width="220"/>
+            </StackPanel>
+
+            <!-- 4. feladat -->
+            <Button Content="4. feladat – Belterületi arány"
+                    Click="Arany_Click"
+                    Width="250" HorizontalAlignment="Left"
+                    Margin="0,0,0,8"/>
+
+            <!-- 5. feladat -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <TextBlock Text="Városnév:" Margin="0,0,8,0"/>
+                <TextBox x:Name="varosBevitel" Width="160" Margin="0,0,8,0"/>
+                <Button Content="5. feladat – Város adatai"
+                        Click="VarosAdatok_Click" Width="200"/>
+            </StackPanel>
+
+            <!-- 6. feladat -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <TextBlock Text="Városnév:" Margin="0,0,8,0"/>
+                <TextBox x:Name="szomszedBevitel" Width="160" Margin="0,0,8,0"/>
+                <Button Content="6. feladat – Legközelebbi"
+                        Click="Legkozelebbi_Click" Width="200"/>
+            </StackPanel>
 
         </StackPanel>
+
+        <!-- Eredmény mező -->
+        <Grid Grid.Row="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0" Text="Eredmény:" Margin="0,0,0,5"/>
+            <TextBox Grid.Row="1"
+                     x:Name="eredmenyBox"
+                     AcceptsReturn="True"
+                     IsReadOnly="True"
+                     VerticalScrollBarVisibility="Auto"
+                     TextWrapping="Wrap"
+                     FontFamily="Consolas"/>
+        </Grid>
+
     </Grid>
 </Window>
