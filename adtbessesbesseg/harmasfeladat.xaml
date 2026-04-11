@@ -9,9 +9,13 @@
     <Grid>
         <StackPanel Margin="20">
 
-            <Button Content="Fájl beolvasása" Click="Beolvasas_Click" Width="200" HorizontalAlignment="Left"/>
+            <Button  Name="beolvas_btn" Content="Fájl beolvasása" Click="Beolvasas_Click" Width="200" HorizontalAlignment="Left"/>
             <Button Content="2. feladat – Települések" Click="Telepulesek_Click" Width="200" HorizontalAlignment="Left" Margin="0,10,0,0"/>
-                
+            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                <Button Content="3. feladat – Min. sebesség" Click="MinSebesseg_Click" Width="220"/>
+                <TextBox x:Name="kmBevitel" Width="100" Margin="0,0,10,0"/>
+            </StackPanel>
+
             <TextBlock Text="Eredmény:" Margin="0,20,0,5"/>
             <TextBox x:Name="eredmenyBox" Height="300" AcceptsReturn="True" 
              IsReadOnly="True" VerticalScrollBarVisibility="Auto"/>
