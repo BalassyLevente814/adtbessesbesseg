@@ -7,8 +7,10 @@
         mc:Ignorable="d"
         Title="MainWindow" Height="450" Width="800">
     <Grid>
-        <Button Content="3-as feladat" HorizontalAlignment="Left" Margin="513,217,0,0" VerticalAlignment="Top" Click="Harmasfeladat_click"/>
-        <Button Content="2-as feladat" HorizontalAlignment="Left" Margin="220,217,0,0" VerticalAlignment="Top" Click="kettesfeladat_click"/>
-
+        <StackPanel Margin="20,20,20,20">
+            <TextBlock Text="Válassza ki a feladatot!" FontSize="16" FontWeight="Bold" Margin="0,0,0,20"/>
+            <Button Content="2-as feladat" Click="kettesfeladat_click"/>
+            <Button Content="3-as feladat" Click="Harmasfeladat_click"/>
+        </StackPanel>
     </Grid>
 </Window>
