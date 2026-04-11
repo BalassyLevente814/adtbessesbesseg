@@ -24,19 +24,43 @@ namespace adtbessesbesseg
         public harmasfeladat()
         {
             InitializeComponent();
-            string utvonal = "ut.txt"; // a fájl neve, amit be akarunk olvasni
-            if (!System.IO.File.Exists(utvonal)) // ellenőrizzük, hogy létezik-e a fájl
+        }
+
+        private void FajlKivalasztas_Click(object sender, RoutedEventArgs e)
+        {
+            
+            Microsoft.Win32.OpenFileDialog dialog = new Microsoft.Win32.OpenFileDialog(); // létrehozunk egy fájl megnyitására szolgáló párbeszédablakot
+            dialog.Filter = "Szöveges fájl (*.txt)|*.txt"; // beállítjuk a fájltípus szűrőt, hogy csak szöveges fájlokat lehessen kiválasztani, így megkönnyítjük a felhasználó dolgát, és csökkentjük a hibalehetőséget, hogy véletlenül egy nem szöveges fájlt válasszon ki
+
+            bool? eredmeny = dialog.ShowDialog(); // megjelenítjük a párbeszédablakot, és eltároljuk az eredményét egy változóban, ami true lesz, ha a felhasználó kiválasztott egy fájlt és rákattintott az OK gombra, false lesz, ha a felhasználó rákattintott a Mégse gombra, és null lesz, ha valami hiba történt a párbeszédablak megjelenítése közben
+
+            if (eredmeny == true) // ha a felhasználó kiválasztott egy fájlt és rákattintott az OK gombra, akkor a dialog.FileName tulajdonságban lesz a kiválasztott fájl útvonala, azt eltároljuk a fajlUtvonal TextBox-ban, hogy lássuk, melyik fájlt választottuk ki, és később használni tudjuk a beolvasásnál
             {
-                MessageBox.Show("Nem találom az ut.txt fájlt!");
-                return;
+                fajlUtvonal.Text = dialog.FileName;
+            }
+            else if (eredmeny == false) // ha a felhasználó rákattintott a Mégse gombra, akkor nem választott ki fájlt, ezért egy hibaüzenetet jelenítünk meg, hogy tudja, hogy nem választott ki fájlt, és hogy előbb válasszon ki egy fájlt, hogy tudjuk folytatni a műveleteket
+            {
+                MessageBox.Show("Nem választottál ki fájlt!");
+            }
+             else
+            {
+                MessageBox.Show("Hiba történt a fájl kiválasztása közben!");
             }
         }
 
         private void Beolvasas_Click(object sender, RoutedEventArgs e)
         {
-            beolvas_btn.IsEnabled = false; // letiltjuk a gombot, hogy ne lehessen újra kattintani, amíg dolgozunk a fájllal
-            string[] fajlSorok = System.IO.File.ReadAllLines("ut.txt"); // beolvassuk a fájl összes sorát egy tömbbe
-
+            if (fajlUtvonal.Text == "") // ha a fájl útvonala mező üres, akkor nem tudunk beolvasni semmit, ezért egy hibaüzenetet jelenítünk meg, és visszatérünk a függvényből, hogy ne folytassuk a beolvasást
+            {
+                MessageBox.Show("Előbb válassz ki egy fájlt!");
+                return;
+            }
+            Beolvasas_btn.IsEnabled = false; // letiltjuk a gombot, hogy ne lehessen újra kattintani, amíg dolgozunk a fájllal
+            if (!Beolvasas_btn.IsEnabled == true)
+            {
+                Kivalasztas_btn.IsEnabled = false; // ha már beolvastuk a fájlt, akkor letiltjuk a fájl kiválasztás gombot, hogy ne lehessen újra kiválasztani egy másik fájlt, mert az összezavarhatja a program működését, és hibákat okozhat a későbbi műveletekben
+            }
+            string[] fajlSorok = System.IO.File.ReadAllLines(fajlUtvonal.Text); // beolvassuk a fájl sorait egy tömbbe, ahol minden elem egy sor lesz a fájlból
             osszHossz = int.Parse(fajlSorok[0]); // az első sorban van az út hossza, azt eltároljuk
 
             for (int i = 1; i < fajlSorok.Length; i++) // a második sortól kezdve beolvassuk a többi sort a listába
@@ -83,12 +107,11 @@ namespace adtbessesbesseg
             if (kmBevitel.Text == "")
             {
                 // ha a km mező üres, akkor nem tudjuk kiszámolni a minimum sebességet, ezért egy hibaüzenetet jelenítünk meg, és visszatérünk a függvényből, hogy ne folytassuk a vizsgálódást
-                MessageBox.Show("Kérem adjon meg egy számot a km mezőbe!");
+                MessageBox.Show("Kérem adjon meg egy pozitív számot a km mezőbe!");
                 return;
             }
 
-            double km = double.Parse(kmBevitel.Text); // beolvassuk a km értékét, amit a felhasználó megadott, és átalakítjuk méterre, mert a fájlban a távolságok méterben vannak megadva
-
+            double km = double.Parse(kmBevitel.Text.Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture); // beolvassuk a km mező értékét, és átalakítjuk számmá, hogy tudjuk használni a számításokhoz, a Replace függvénnyel biztosítjuk, hogy a tizedes jel pont legyen, mert a double.Parse csak így tudja helyesen értelmezni a számot, függetlenül attól, hogy milyen helyi beállítások vannak a gépen
             if (km <= 0)
             {
                 MessageBox.Show("Kérem adjon meg egy pozitív számot a km mezőbe!"); //hibaüzenet, ha 0-t vagy negatív számot ad meg a felhasználó, mert az értéknek pozitívnak kell lennie, hogy értelmes legyen a vizsgálódás

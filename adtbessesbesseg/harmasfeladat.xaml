@@ -8,8 +8,11 @@
         Title="harmasfeladat" Height="450" Width="800">
     <Grid>
         <StackPanel Margin="20">
-
-            <Button  Name="beolvas_btn" Content="Fájl beolvasása" Click="Beolvasas_Click" Width="200" HorizontalAlignment="Left"/>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,0">
+                <TextBox x:Name="fajlUtvonal" Width="300" Margin="0,0,10,0" IsReadOnly="True"/>
+                <Button Name="Kivalasztas_btn" Content="Fájl kiválasztása" Click="FajlKivalasztas_Click" Width="150" Margin="0,0,10,0"/>
+                <Button Name="Beolvasas_btn" Content="Beolvasás" Click="Beolvasas_Click" Width="100"/>
+            </StackPanel>
             <Button Content="2. feladat – Települések" Click="Telepulesek_Click" Width="200" HorizontalAlignment="Left" Margin="0,10,0,0"/>
             <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
                 <Button Content="3. feladat – Min. sebesség" Click="MinSebesseg_Click" Width="220"/>
