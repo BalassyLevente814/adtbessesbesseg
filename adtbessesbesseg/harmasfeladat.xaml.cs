@@ -176,5 +176,41 @@ namespace adtbessesbesseg
             eredmenyBox.Text = "3. feladat\n";
             eredmenyBox.Text += "Az első " + km + " km-en " + minSebesseg + " km/h volt a legalacsonyabb megengedett sebesség."; // kiírjuk a harmadik feladat szövegét, és a minimum sebesség értékét, amit megtaláltunk
         }
+
+        private void Arany_Click(object sender, RoutedEventArgs e)
+        {
+            if (sorok.Count == 0) // ha még nem olvastuk be a fájlt, akkor nem tudunk vizsgálódni, ezért egy hibaüzenetet jelenítünk meg, és visszatérünk a függvényből, hogy ne folytassuk a vizsgálódást
+            {
+                MessageBox.Show("Előbb olvasd be a fájlt!");
+                return;
+            }
+
+            int varosiMeter = 0; // itt tároljuk, hogy hány métert vezetünk településen belül, ezt fogjuk növelni minden olyan sorban, ahol bent vagyunk a településen, és egy ] karaktert találunk, ami azt jelenti, hogy elhagytuk a települést, tehát a varosiMeter változó értékét növeljük a jelenlegi távolság és a város kezdetének távolságának különbségével, mert az a településen belüli szakasz hossza
+            int varosKezdet = 0; // itt tároljuk, hogy mikor kezdtük el a településen belüli vezetést, ezt fogjuk frissíteni minden olyan sorban, ahol bent vagyunk a településen, és egy városnév szerepel, ami azt jelenti, hogy beléptünk a településre, tehát a varosKezdet változó értékét a jelenlegi távolságra állítjuk, mert az a településen belüli vezetés kezdete
+
+            for (int i = 0; i < sorok.Count; i++)
+            {
+                string[] reszek = sorok[i].Split(' '); // szétválasztjuk a sort szóközöknél, így egy tömböt kapunk, amiben az egyes részek vannak
+                int tavolsag = int.Parse(reszek[0]); // az első részben van a távolság, azt átalakítjuk számmá, hogy tudjuk összehasonlítani a város kezdetének távolságával, és hogy tudjuk növelni a varosiMeter változó értékét a különbséggel, amikor elhagyjuk a települést
+                string masodikResz = reszek[1]; // a második részben van vagy a település neve (szóval a kezdet) és a ] karakter, ami a település vége, ezeket eltároljuk egy változóban, hogy később megvizsgálhassuk, hogy beléptünk-e a településre, vagy elhagytuk-e a települést, és ennek megfelelően frissíthessük a varosKezdet és varosiMeter változó értékét
+
+                int szam;
+                bool szamE = int.TryParse(masodikResz, out szam); // megpróbáljuk átalakítani a második részt számra, ha sikerül, akkor szamE true lesz, ha nem, akkor false lesz, és a szam változóban lesz a szám értéke, ha sikerült az átalakítás, ha nem a szam 0 lesz. Ezt azért csináljuk, hogy meg tudjuk különböztetni a település neveket a speciális karakterektől és a számoktól, mert csak a település nevek jelzik a településen belüli vezetést, a speciális karakterek és a számok nem
+
+                if (szamE == false && masodikResz != "#" && masodikResz != "]" && masodikResz != "%")
+                {
+                    varosKezdet = tavolsag; // ha a második rész nem egy szám és nem egy speciális karakter, akkor csak szöveg lehet tehát városnév, ami azt jelenti, hogy beléptünk a településre, ezért a varosKezdet változó értékét a jelenlegi távolságra állítjuk, hogy jelezzük, hogy most bent vagyunk a településen, és hogy innen kezdve kell számolnunk a településen belüli vezetést, amíg el nem hagyjuk a települést egy ] karakterrel
+                }
+                else if (masodikResz == "]")
+                {
+                    varosiMeter += tavolsag - varosKezdet; // ha a második rész egy ], akkor az azt jelenti, hogy elhagytuk a települést, tehát növeljük a varosiMeter változó értékét a jelenlegi távolság és a város kezdetének távolságának különbségével, mert az a településen belüli szakasz hossza, amit most elhagytunk, és hozzáadjuk a varosiMeter változó értékéhez, hogy összesítsük, hogy hány métert vezetünk településen belül
+                }
+            }
+
+            double szazalek = (double)varosiMeter / osszHossz * 100; // kiszámoljuk, hogy a településen belüli vezetés hány százaléka az összes vezetésnek, ehhez elosztjuk a varosiMeter változó értékét az osszHossz változó értékével, hogy megkapjuk a településen belüli vezetés arányát, majd megszorozzuk 100-zal, hogy százalékban kapjuk meg az eredményt
+
+            eredmenyBox.Text = "4. feladat\n";
+            eredmenyBox.Text += "Az út " + szazalek.ToString("F2") + " százaléka vezet településen belül."; // kiírjuk a negyedik feladat szövegét, és a településen belüli vezetés arányát százalékban, két tizedesjegyre formázva
+        }
     }
 }
