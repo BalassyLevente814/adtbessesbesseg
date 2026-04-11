@@ -17,6 +17,14 @@ namespace adtbessesbesseg
     /// <summary>
     /// Interaction logic for harmasfeladat.xaml
     /// </summary>
+    /// 
+
+    public class Varos
+    {
+        public string Nev;
+        public int Kezdet;
+        public int Veg;
+    }
     public partial class harmasfeladat : Window
     {
         List<string> sorok = new List<string>(); // itt tároljuk a fájl sorait
@@ -269,6 +277,93 @@ namespace adtbessesbesseg
             eredmenyBox.Text = "5. feladat\n";
             eredmenyBox.Text += "A sebességkorlátozó táblák száma: " + tablaDb + "\n"; // kiírjuk az ötödik feladat szövegét, és a sebességkorlátozó táblák számát, amit megtaláltunk a keresett városban
             eredmenyBox.Text += "Az út hossza a településen belül " + varosHossz + " méter."; // kiírjuk a keresett városban belüli vezetés hosszát méterben, amit kiszámoltunk a varosHossz változó értékéből
+        }
+
+        private void Legkozelebbi_Click(object sender, RoutedEventArgs e)
+        {
+            if (sorok.Count == 0) // ha még nem olvastuk be a fájlt, akkor nem tudunk vizsgálódni, ezért egy hibaüzenetet jelenítünk meg, és visszatérünk a függvényből, hogy ne folytassuk a vizsgálódást
+            {
+                MessageBox.Show("Előbb olvasd be a fájlt!");
+                return;
+            }
+
+            if (szomszedBevitel.Text == "") // ha a városnév mező üres, akkor nem tudjuk megkeresni a várost, aminek a legközelebbi szomszédját keressük, ezért egy hibaüzenetet jelenítünk meg, és visszatérünk a függvényből, hogy ne folytassuk a vizsgálódást
+            {
+                MessageBox.Show("Adj meg egy városnevet!");
+                return;
+            }
+
+            // Városok összegyűjtése
+            List<Varos> varosok = new List<Varos>(); // itt tároljuk a városokat, amiket a fájlban találunk, egy Varos osztály példányaként, amiben eltároljuk a város nevét, a kezdeti távolságát és a végső távolságát, hogy később meg tudjuk vizsgálni, hogy melyik város van közelebb a keresett városhoz
+            Varos aktualis = null; // egy változó, amiben tároljuk az aktuális várost, amit éppen vizsgálunk a fájlban, amikor megtaláljuk a város nevét, akkor létrehozunk egy új Varos példányt, és eltároljuk benne a város nevét és a kezdeti távolságát, majd amikor elhagyjuk a várost egy ] karakterrel, akkor frissítjük az aktuális Varos példány végső távolságát, és hozzáadjuk a varosok listához, hogy összegyűjtsük az összes várost a fájlban
+
+            for (int i = 0; i < sorok.Count; i++)
+            {
+                string[] reszek = sorok[i].Split(' '); // szétválasztjuk a sort szóközöknél, így egy tömböt kapunk, amiben az egyes részek vannak
+                int tavolsag = int.Parse(reszek[0]); // az első részben van a távolság, azt átalakítjuk számmá, hogy tudjuk összehasonlítani a város kezdetének és végének távolságával, és hogy meg tudjuk vizsgálni, hogy melyik város van közelebb a keresett városhoz
+                string masodikResz = reszek[1]; // a második részben van a város neve, vagy a város vége ] karakter, ezeket eltároljuk egy változóban, hogy később megvizsgálhassuk, hogy beléptünk-e egy városba, vagy elhagytunk-e egy várost, és ennek megfelelően frissíthessük az aktualis Varos példány értékeit, és hogy meg tudjuk vizsgálni, hogy melyik város van közelebb a keresett városhoz
+
+                int szam;
+                bool szamE = int.TryParse(masodikResz, out szam); // megpróbáljuk átalakítani a második részt számra, ha sikerül, akkor szamE true lesz, ha nem, akkor false lesz, és a szam változóban lesz a szám értéke, ha sikerült az átalakítás, ha nem a szam 0 lesz. Ezt azért csináljuk, hogy meg tudjuk különböztetni a település neveket a speciális karakterektől és a számoktól, mert csak a település nevek jelzik a településen belüli vezetést, a speciális karakterek és a számok nem
+
+                if (szamE == false && masodikResz != "#" && masodikResz != "]" && masodikResz != "%") // ha a második rész nem egy szám és nem egy speciális karakter, akkor csak szöveg lehet tehát városnév, ami azt jelenti, hogy beléptünk egy városba, ezért létrehozunk egy új Varos példányt, és eltároljuk benne a város nevét és a kezdeti távolságát, majd az aktualis változó értékét erre a Varos példányra állítjuk, hogy jelezzük, hogy most ezt a várost vizsgáljuk
+                {
+                    aktualis = new Varos();
+                    aktualis.Nev = masodikResz;
+                    aktualis.Kezdet = tavolsag;
+                }
+                else if (masodikResz == "]" && aktualis != null) // ha a második rész egy ] karakter, és van egy aktuális városunk, akkor elhagytuk ezt a várost, ezért frissítjük az aktualis Varos példány végső távolságát a jelenlegi távolságra, és hozzáadjuk a varosok listához, hogy összegyűjtsük az összes várost a fájlban, majd az aktualis változó értékét null-ra állítjuk, hogy jelezzük, hogy már nem vizsgálunk egy várost sem
+                {
+                    aktualis.Veg = tavolsag;
+                    varosok.Add(aktualis);
+                    aktualis = null;
+                }
+            }
+
+            // Keresett város indexének megkeresése
+            string keresett = szomszedBevitel.Text; // az keresett város neve
+            int index = -1; // egy változó, amiben tároljuk a keresett város indexét a varosok listában, ez akkor lesz -1, ha nem találjuk meg a keresett várost a listában, és egy pozitív szám lesz, ha megtaláljuk a keresett várost a listában, és ez a szám lesz a keresett város indexe a varosok listában, amit később használni fogunk, hogy megvizsgáljuk, hogy melyik város van közelebb a keresett városhoz
+
+            for (int i = 0; i < varosok.Count; i++)
+            {
+                if (varosok[i].Nev == keresett) // ha a varosok listában az i-edik város neve megegyezik a keresett város nevével, akkor megtaláltuk a keresett várost a listában, ezért a index változó értékét i-re állítjuk, hogy jelezzük, hogy megtaláltuk a keresett várost a listában, és hogy ez az i lesz a keresett város indexe a varosok listában, amit később használni fogunk, hogy megvizsgáljuk, hogy melyik város van közelebb a keresett városhoz
+                {
+                    index = i;
+                }
+            }
+
+            if (index == -1) // ha a index változó értéke -1 maradt, akkor nem találtuk meg a keresett várost a varosok listában, ezért egy hibaüzenetet jelenítünk meg, hogy nincs ilyen nevű város, és visszatérünk a függvényből, hogy ne folytassuk a vizsgálódást, mert nincs értelme tovább vizsgálódni, ha nem találtuk meg a keresett várost
+            {
+                eredmenyBox.Text = "Nincs ilyen nevű város!";
+                return;
+            }
+
+            // Szomszédok távolságának kiszámítása
+            string legkozelebbi = ""; // egy változó, amiben tároljuk a legközelebbi város nevét, ezt frissítjük minden olyan esetben, amikor találunk egy várost, ami közelebb van a keresett városhoz, mint az eddig legközelebbi város, és a minTavolsag változó értékét is frissítjük a legközelebbi város távolságával, hogy tudjuk, hogy milyen távolságot kell túlszárnyalnia egy újabb városnak ahhoz, hogy közelebb legyen a keresett városhoz, mint az eddig legközelebbi város
+            int minTavolsag = int.MaxValue; // egy változó, amiben tároljuk a legközelebbi város távolságát a keresett várostól, ezt frissítjük minden olyan esetben, amikor találunk egy várost, ami közelebb van a keresett városhoz, mint az eddig legközelebbi város, és a legkozelebbi változó értékét is frissítjük a legközelebbi város nevével, hogy tudjuk, hogy melyik város a legközelebbi a keresett városhoz
+
+            if (index > 0) // ha a keresett város indexe nagyobb, mint 0, akkor van egy város előtte a listában, ezért kiszámoljuk a távolságot a keresett város kezdeti távolsága és az előtte lévő város végső távolsága között, mert ez a két város közötti szabad szakasz hossza, és ha ez a távolság kisebb, mint a minTavolsag változó értéke, akkor frissítjük a minTavolsag változó értékét erre a távolságra, és a legkozelebbi változó értékét az előtte lévő város nevére, hogy jelezzük, hogy most ez az előtte lévő város a legközelebbi város a keresett városhoz
+            {
+                int tavolsag = varosok[index].Kezdet - varosok[index - 1].Veg;
+                if (tavolsag < minTavolsag)
+                {
+                    minTavolsag = tavolsag;
+                    legkozelebbi = varosok[index - 1].Nev;
+                }
+            }
+
+            if (index < varosok.Count - 1) // ha a keresett város indexe kisebb, mint a varosok lista utolsó indexe, akkor van egy város utána a listában, ezért kiszámoljuk a távolságot a keresett város végső távolsága és az utána lévő város kezdeti távolsága között, mert ez a két város közötti szabad szakasz hossza, és ha ez a távolság kisebb, mint a minTavolsag változó értéke, akkor frissítjük a minTavolsag változó értékét erre a távolságra, és a legkozelebbi változó értékét az utána lévő város nevére, hogy jelezzük, hogy most ez az utána lévő város a legközelebbi város a keresett városhoz
+            {
+                int tavolsag = varosok[index + 1].Kezdet - varosok[index].Veg;
+                if (tavolsag < minTavolsag)
+                {
+                    minTavolsag = tavolsag;
+                    legkozelebbi = varosok[index + 1].Nev;
+                }
+            }
+
+            eredmenyBox.Text = "6. feladat\n";
+            eredmenyBox.Text += "A legközelebbi település: " + legkozelebbi; // kiírjuk a hatodik feladat szövegét, és a legközelebbi város nevét, amit megtaláltunk a keresett városhoz
         }
     }
 }

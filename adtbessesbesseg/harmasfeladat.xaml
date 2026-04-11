@@ -23,6 +23,10 @@
                 <Button Content="5. feladat – Város adatai" Click="VarosAdatok_Click" Width="200"/>
                 <TextBox x:Name="varosBevitel" Width="150" Margin="0,0,10,0"/>
             </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                <Button Content="6. feladat – Legközelebbi" Click="Legkozelebbi_Click" Width="200"/>
+                <TextBox x:Name="szomszedBevitel" Width="150" Margin="0,0,10,0"/>
+            </StackPanel>
 
             <TextBlock Text="Eredmény:" Margin="0,20,0,5"/>
             <TextBox x:Name="eredmenyBox" Height="300" AcceptsReturn="True" 
