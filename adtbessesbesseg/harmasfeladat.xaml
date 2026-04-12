@@ -132,13 +132,14 @@
             </Grid.RowDefinitions>
 
             <TextBlock Grid.Row="0" Text="Eredmény:" Margin="0,0,0,5"/>
-            <TextBox Grid.Row="1"
+            <TextBox
                      x:Name="eredmenyBox"
                      AcceptsReturn="True"
                      IsReadOnly="True"
                      VerticalScrollBarVisibility="Auto"
+                     VerticalContentAlignment="Top"
                      TextWrapping="Wrap"
-                     FontFamily="Consolas"/>
+                     FontFamily="Consolas" Margin="0,0,0,7"  MinHeight="200" Grid.Row="1"/>
         </Grid>
 
     </Grid>
