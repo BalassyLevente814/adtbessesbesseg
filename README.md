@@ -1,3 +1,58 @@
+ # 📊 Adatbázis feladat
+ Fejlesztői dokumentáció 
+ 1.  Adatbázis-struktúra és Relációk
+
+ Az alkalmazás egy relációs adatbázis-modellre épül, amely három fő entitást és azok kapcsolatait kezeli. A struktúra célja a redundancia minimalizálása és    az adatintegritás megőrzése. 
+ - felhasznalo tábla: Ez az alapvető törzsadattábla. Tartalmazza a regisztrált tagok személyes adatait és az utolsó aktivitásuk időpontját. Az id mező az elsődleges kulcs (Primary Key).
+ - hirfolyam tábla: A fórum tematikus egységeit tárolja. Itt található egy idegen kulcs (moderator), amely a felhasznalo.id-ra mutat, megvalósítva ezzel a moderátori szerepkört.
+ - uzenet tábla: Ez a központi tranzakciós tábla. Kapcsolati táblaként is funkcionál, hiszen minden rekordja tartalmazza a küldő felhasználó (f_id) és a cél-hírfolyam (h_id) azonosítóját. Ez egy 1:N (egy a többhöz) kapcsolat: egy felhasználó több üzenetet írhat, és egy hírfolyamhoz több üzenet tartozhat.
+
+ 2.  Alkalmazott SQL technológiák és algoritmusok 
+
+A feladatmegoldás során a modern SQL-99 szabványokat követtük: 
+- Összekapcsolási stratégiák: Elsősorban az INNER JOIN záradékot használtuk. Ez biztosítja, hogy csak olyan rekordok jelenjenek meg, amelyek mindkét táblában rendelkeznek kapcsolódó adattal (pl. csak olyan moderátorokat listázunk, akik létező hírfolyamhoz vannak rendelve).
+- Szövegbányászat: A LIKE operátort alkalmaztuk % joker karakterekkel a tartalom alapú kereséshez. A 6cimtartalom feladatnál a CONCAT() függvénnyel dinamikusan képeztük a keresési mintát, ami rugalmasabb megoldást nyújt a statikus szövegbeírásnál.
+- Aggregáció és csoportosítás: A statisztikai adatokhoz (pl. üzenetek száma hírfolyamonként) a COUNT() aggregáló függvényt használtuk a GROUP BY utasítással párosítva.
+- Allekérdezések (Subqueries): A komplexebb logikai feltételeknél (pl. a legelső üzenet írójának megkeresése vagy az inaktív felhasználók szűrése) allekérdezéseket alkalmaztunk, hogy elkerüljük a többszöri, manuális adatlekérést.
+
+Felhasználó dokumentáció
+1. Bevezetés
+
+A projekt célja a fórum adatbázisában tároló adatok strukturált elemzése. A megoldás 9 különböző üzleti/adminisztrátori kérdésre ad választ automatizált lekérdezések formájában. 
+
+2. A rendszer használatba vétele
+
+A lekérdezések futtatásához az alábbi lépések szükségesek: 
+- Nyissa meg az adatbázis-kezelő szoftvert (pl. MySQL Workbench, HeidiSQL vagy phpMyAdmin).
+- Hozza létre az adatbázist a mellékelt forum.sql állomány importálásával.
+- Töltse be a 3csakegy.sql fájlt a parancssori ablakba vagy a Query editorba.
+- A parancsok futtatása után az eredmények az alsó adatrács (Data Grid) felületen fognak megjelenni.
+
+
+  2felelos (Moderátorlista): Megmutatja, melyik hírfolyamért melyik felhasználó a felelős az elérhetőségeivel együtt. 
+
+  3hajtas (Kulcsszavas kereső): Kilistázza az összes olyan hozzászólást, ami kerékpározással kapcsolatos témát érint. 
+
+  4nevrokon (Névazonosság szűrés): Adminisztratív eszköz a hasonló nevű, de különböző azonosítójú felhasználók kiszűrésére. 
+
+  5forgalom (Népszerűségi statisztika): Segít meghatározni, mely hírfolyamok generálják a legnagyobb forgalmat. 
+
+  6cimtartalom (Önhivatkozó üzenetek): Azokat a posztokat gyűjti össze, ahol a felhasználó megemlíti a hírfolyam nevét. 
+
+  7napiszam (Aktivitásmérő): Egy adott napra vonatkozó egyedi látogatószámot (hozzászólók száma) ad vissza. 
+
+  8inaktivak (Tisztítási segédlet): Azon tagok listája, akik évek óta nem léptek be és üzenetet sem küldtek a vizsgált napon. 
+
+  9elektromos (Célzott időszaki riport): Specifikus szűrés az "e-bike" témára, egy meghatározott délutáni idősávban. 
+
+  10kezdo ("Nap indítója" elemzés): Megkeresi a nap legelső hozzászólóját, és megadja az ő aznapi utolsó aktivitását. 
+
+ 
+
+
+
+
+
 # 🚗 Sebesség – Digitális kultúra érettségi feladat (E2513)
 
 WPF alkalmazás C# nyelven, amely egy közúti útszakasz sebességhatárait elemzi egy szöveges adatfájl alapján.
